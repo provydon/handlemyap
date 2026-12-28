@@ -2,7 +2,7 @@ name: Claude Code Review
 
 # Runs an automated Claude review on every pull request to main.
 # It reads REVIEW.md + CLAUDE.md and posts inline comments.
-# Requires one repo secret: ANTHROPIC_API_KEY  (Settings > Secrets and variables > Actions)
+# Requires one repo secret: CLAUDE_CODE_OAUTH_TOKEN  (Settings > Secrets and variables > Actions)
 # Fork PRs get no secrets, so this reviews same-repo branches only.
 
 on:
@@ -32,7 +32,7 @@ jobs:
       - name: Claude review
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
           plugins: "code-review@claude-plugins-official"
           prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
