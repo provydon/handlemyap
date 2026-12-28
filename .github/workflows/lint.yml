@@ -1,0 +1,26 @@
+name: linter
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies (from committed lock)
+        run: composer install --no-ansi --no-interaction --no-progress --prefer-dist
+
+      # Non-blocking for now (fix mode). Switch to `vendor/bin/pint --test` once
+      # the tree is formatted clean, to make it a strict gate.
+      - name: Run Pint
+        run: vendor/bin/pint

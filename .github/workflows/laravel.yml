@@ -1,0 +1,33 @@
+name: Laravel
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  laravel-tests:
+    # Runs on the maintainer's self-hosted runner (free compute). Jobs queue
+    # while the machine is offline and run when it comes back online.
+    runs-on: self-hosted
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install PHP dependencies (reproducible, from committed lock)
+      run: composer install --no-ansi --no-interaction --no-progress --prefer-dist
+
+    - name: Copy .env
+      run: cp .env.example .env
+
+    - name: Generate key
+      run: php artisan key:generate
+
+    - name: Execute tests
+      env:
+        APP_ENV: testing
+        DB_CONNECTION: sqlite
+        DB_DATABASE: ":memory:"
+      # memory_limit is raised to -1 in phpunit.xml (<php><ini>) for the test process.
+      run: php artisan test
